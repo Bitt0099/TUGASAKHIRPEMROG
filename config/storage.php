@@ -18,8 +18,8 @@ function upload_photo(array $file, string $folder): ?string
         throw new RuntimeException('Format foto harus JPG, PNG, atau WEBP.');
     }
 
-    if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
-        throw new RuntimeException('Ukuran foto maksimal 5 MB.');
+    if (($file['size'] ?? 0) > 4 * 1024 * 1024) {
+        throw new RuntimeException('Ukuran foto maksimal 4 MB.');
     }
 
     $ext = $allowedMime[$mime];
@@ -27,8 +27,8 @@ function upload_photo(array $file, string $folder): ?string
     $filename = date('YmdHis') . '_' . $random . '.' . $ext;
     $folder = trim($folder, '/');
 
-    $supabaseUrl = rtrim(env_val('SUPABASE_URL'), '/');
-    $supabaseKey = env_val('SUPABASE_KEY');
+    $supabaseUrl = normalize_supabase_url(env_val('SUPABASE_URL'));
+    $supabaseKey = trim(env_val('SUPABASE_KEY'));
     $bucket = trim(env_val('SUPABASE_BUCKET', 'complaints-media'), '/');
 
     if ($supabaseUrl !== '' && $supabaseKey !== '') {
@@ -72,6 +72,30 @@ function upload_photo(array $file, string $folder): ?string
     }
 
     return "uploads/{$folder}/{$filename}";
+}
+
+function normalize_supabase_url(string $raw): string
+{
+    $raw = trim($raw);
+    if ($raw === '') {
+        return '';
+    }
+    if (!str_contains($raw, '://')) {
+        $raw = 'https://' . ltrim($raw, '/');
+    }
+    $parts = parse_url($raw);
+    if (!$parts || empty($parts['host'])) {
+        return rtrim($raw, '/');
+    }
+    $scheme = $parts['scheme'] ?? 'https';
+    $host = $parts['host'];
+    $path = $parts['path'] ?? '';
+
+    if (str_contains($host, 'supabase.com') && preg_match('#/dashboard/project/([a-z0-9]+)#i', $path, $m)) {
+        return 'https://' . $m[1] . '.supabase.co';
+    }
+
+    return $scheme . '://' . $host;
 }
 
 function media_url(?string $path): ?string

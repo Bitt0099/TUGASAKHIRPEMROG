@@ -7,6 +7,10 @@ function e(?string $str): string
 
 function redirect(string $url): never
 {
+    if (str_starts_with($url, '?')) {
+        $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $url = $reqPath . $url;
+    }
     header('Location: ' . $url);
     exit;
 }
