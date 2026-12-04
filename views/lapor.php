@@ -87,17 +87,17 @@ $selectedPriority = $old['priority'] ?? 'sedang';
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Upload Bukti Foto Kerusakan</label>
-                            <input type="file" name="evidence_photo" id="evidenceInput" class="form-control" accept="image/*" onchange="previewImage(this)">
-                            <div class="form-text">Format: JPG, JPEG, PNG, WEBP. Maksimal ukuran file 5 MB.</div>
+                            <input type="file" name="evidence_photo" id="evidenceInput" class="form-control" accept="image/*" onchange="handleImageSelect(this)">
+                            <div class="form-text">Format: JPG, JPEG, PNG, WEBP. Foto besar akan otomatis dikompres agar cepat terunggah.</div>
                             <div id="previewContainer" class="mt-3 d-none">
-                                <p class="small text-muted mb-1">Pratinjau Foto:</p>
+                                <p class="small text-muted mb-1">Pratinjau Foto: <span id="fileSizeInfo" class="badge bg-light text-dark border"></span></p>
                                 <img id="imagePreview" src="#" alt="Preview" class="img-thumbnail rounded-3 shadow-sm" style="max-height: 220px;">
                             </div>
                         </div>
                     </div>
 
                     <div class="d-grid mt-4">
-                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                        <button type="submit" id="submitBtn" class="btn btn-primary btn-lg shadow-sm">
                             <i class="bi bi-send-fill me-2"></i> Kirim Laporan Pengaduan
                         </button>
                     </div>
@@ -108,18 +108,60 @@ $selectedPriority = $old['priority'] ?? 'sedang';
 </div>
 
 <script>
-    function previewImage(input) {
+    function handleImageSelect(input) {
         const preview = document.getElementById('imagePreview');
         const container = document.getElementById('previewContainer');
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                container.classList.remove('d-none');
-            }
-            reader.readAsDataURL(input.files[0]);
-        } else {
+        const info = document.getElementById('fileSizeInfo');
+
+        if (!input.files || !input.files[0]) {
             container.classList.add('d-none');
+            return;
         }
+
+        const file = input.files[0];
+        const btn = document.getElementById('submitBtn');
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            container.classList.remove('d-none');
+
+            // Kompres otomatis jika ukuran > 1 MB agar tidak melebihi batas payload Vercel (4.5 MB)
+            if (file.size > 1024 * 1024 && file.type.startsWith('image/')) {
+                btn.disabled = true;
+                info.textContent = 'Mengompres foto...';
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 1400;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(function(blob) {
+                        if (blob && blob.size < file.size) {
+                            const compressed = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' });
+                            const dt = new DataTransfer();
+                            dt.items.add(compressed);
+                            input.files = dt.files;
+                            preview.src = URL.createObjectURL(compressed);
+                            info.textContent = (compressed.size / 1024).toFixed(0) + ' KB (dikompres)';
+                        } else {
+                            info.textContent = (file.size / 1024).toFixed(0) + ' KB';
+                        }
+                        btn.disabled = false;
+                    }, 'image/jpeg', 0.8);
+                };
+                img.onerror = function() { btn.disabled = false; };
+                img.src = e.target.result;
+            } else {
+                info.textContent = (file.size / 1024).toFixed(0) + ' KB';
+            }
+        };
+        reader.readAsDataURL(file);
     }
 </script>
