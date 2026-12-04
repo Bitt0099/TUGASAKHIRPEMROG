@@ -47,7 +47,6 @@
                     'ditolak' => -1,
                     default => 1,
                 };
-                $evidenceUrl = media_url($ticket['evidence_photo'] ?? null);
                 ?>
                 <div class="card border-0 shadow-sm mb-4 bg-white overflow-hidden">
                     <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -92,7 +91,7 @@
 
                     <div class="card-body p-4">
                         <div class="row g-4">
-                            <div class="col-md-7">
+                            <div class="col-12">
                                 <h6 class="fw-bold text-secondary text-uppercase small mb-3">Informasi Fasilitas Dilaporkan</h6>
                                 <table class="table table-sm table-borderless">
                                     <tr>
@@ -122,20 +121,6 @@
                                     <p class="mb-0 text-secondary"><?= nl2br(e($ticket['description'])) ?></p>
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <h6 class="fw-bold text-secondary text-uppercase small mb-3">Bukti Foto Pelapor</h6>
-                                <?php if ($evidenceUrl): ?>
-                                    <a href="<?= e($evidenceUrl) ?>" target="_blank">
-                                        <img src="<?= e($evidenceUrl) ?>" alt="Bukti Foto" class="img-fluid rounded-3 border shadow-sm w-100" style="max-height: 250px; object-fit: cover;">
-                                    </a>
-                                    <small class="text-muted d-block mt-1 text-center"><i class="bi bi-zoom-in me-1"></i> Klik untuk perbesar</small>
-                                <?php else: ?>
-                                    <div class="border rounded-3 p-4 text-center bg-light text-muted">
-                                        <i class="bi bi-image text-secondary" style="font-size: 2.5rem;"></i>
-                                        <p class="small mb-0 mt-2">Tidak ada foto bukti yang dilampirkan pelapor.</p>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -148,7 +133,6 @@
                     <?php if (!empty($handlings)): ?>
                         <div class="timeline mt-3">
                             <?php foreach ($handlings as $log): ?>
-                                <?php $actionUrl = media_url($log['action_photo'] ?? null); ?>
                                 <div class="border-start border-3 border-primary ps-3 pb-4 ms-2 position-relative">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <h6 class="fw-bold text-dark mb-0">
@@ -161,15 +145,6 @@
                                     <div class="p-3 bg-light rounded border text-secondary small">
                                         <?= nl2br(e($log['handling_notes'])) ?>
                                     </div>
-
-                                    <?php if ($actionUrl): ?>
-                                        <div class="mt-2">
-                                            <small class="text-muted d-block mb-1">Foto Bukti Pengerjaan:</small>
-                                            <a href="<?= e($actionUrl) ?>" target="_blank">
-                                                <img src="<?= e($actionUrl) ?>" alt="Bukti Perbaikan" class="img-thumbnail rounded" style="max-height: 140px;">
-                                            </a>
-                                        </div>
-                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>

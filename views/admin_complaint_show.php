@@ -1,6 +1,5 @@
 <?php
 $pageTitle = 'Tindak Lanjut Pengaduan';
-$evidenceUrl = media_url($complaint['evidence_photo'] ?? null);
 $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $complaint['reporter_phone']));
 ?>
 
@@ -57,16 +56,6 @@ $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $complaint['
                         </div>
                     </div>
                 </div>
-
-                <?php if ($evidenceUrl): ?>
-                    <div class="mt-3">
-                        <label class="text-muted small d-block mb-2">Foto Bukti dari Pelapor</label>
-                        <a href="<?= e($evidenceUrl) ?>" target="_blank">
-                            <img src="<?= e($evidenceUrl) ?>" alt="Bukti Pelapor" class="img-fluid rounded border shadow-sm" style="max-height: 250px;">
-                        </a>
-                        <small class="text-muted d-block mt-1"><i class="bi bi-box-arrow-up-right me-1"></i> Klik untuk membuka ukuran penuh</small>
-                    </div>
-                <?php endif; ?>
             </div>
         </div>
 
@@ -75,7 +64,7 @@ $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $complaint['
                 <h6 class="fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i> Form Update Status &amp; Tindak Lanjut</h6>
             </div>
             <div class="card-body p-4">
-                <form action="?page=admin_complaint_show&amp;id=<?= (int) $complaint['id'] ?>" method="POST" enctype="multipart/form-data">
+                <form action="?page=admin_complaint_show&amp;id=<?= (int) $complaint['id'] ?>" method="POST">
                     <div class="mb-3">
                         <label class="form-label fw-bold">Ubah Status Tiket <span class="text-danger">*</span></label>
                         <select name="status" class="form-select form-select-lg" required>
@@ -90,12 +79,6 @@ $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $complaint['
                         <label class="form-label fw-bold">Catatan Penanganan / Laporan Teknisi <span class="text-danger">*</span></label>
                         <textarea name="handling_notes" rows="4" class="form-control" placeholder="Contoh: Petugas Sarpras telah memeriksa unit AC di R304..." required></textarea>
                         <div class="form-text">Catatan ini akan tampil secara publik pada pelacakan tiket pelapor.</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Upload Foto Bukti Pengerjaan (Opsional)</label>
-                        <input type="file" name="action_photo" class="form-control" accept="image/*">
-                        <div class="form-text">Lampirkan foto fasilitas yang telah selesai diperbaiki atau diganti.</div>
                     </div>
 
                     <div class="d-grid mt-4">
@@ -117,7 +100,6 @@ $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $complaint['
                 <?php if (!empty($handlings)): ?>
                     <div class="timeline">
                         <?php foreach ($handlings as $log): ?>
-                            <?php $actionUrl = media_url($log['action_photo'] ?? null); ?>
                             <div class="border-start border-3 border-primary ps-3 pb-4 ms-2">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <span class="badge badge-status-<?= e($log['current_status']) ?>">
@@ -129,14 +111,6 @@ $waNumber = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $complaint['
                                 <div class="p-3 bg-light rounded border text-secondary small">
                                     <?= nl2br(e($log['handling_notes'])) ?>
                                 </div>
-                                <?php if ($actionUrl): ?>
-                                    <div class="mt-2">
-                                        <small class="text-muted d-block mb-1">Bukti Selesai:</small>
-                                        <a href="<?= e($actionUrl) ?>" target="_blank">
-                                            <img src="<?= e($actionUrl) ?>" alt="Foto Penanganan" class="img-thumbnail rounded" style="max-height: 120px;">
-                                        </a>
-                                    </div>
-                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                     </div>

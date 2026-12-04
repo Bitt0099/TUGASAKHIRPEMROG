@@ -4,7 +4,6 @@ date_default_timezone_set('Asia/Jakarta');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth.php';
-require_once __DIR__ . '/../config/storage.php';
 require_once __DIR__ . '/../config/helpers.php';
 
 // Tentukan halaman aktif baik dari ?page=... maupun dari URI path (/lapor, /tracking, /login, /admin)
@@ -114,13 +113,6 @@ switch ($page) {
             }
 
             $evidencePath = null;
-            if (empty($errors) && isset($_FILES['evidence_photo']) && ($_FILES['evidence_photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                try {
-                    $evidencePath = upload_photo($_FILES['evidence_photo'], 'complaints');
-                } catch (Throwable $ex) {
-                    $errors[] = $ex->getMessage();
-                }
-            }
 
             if (empty($errors)) {
                 $ticketNumber = generate_ticket_number($pdo);
@@ -385,14 +377,6 @@ switch ($page) {
             }
 
             $actionPhotoPath = null;
-            if (isset($_FILES['action_photo']) && ($_FILES['action_photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                try {
-                    $actionPhotoPath = upload_photo($_FILES['action_photo'], 'handlings');
-                } catch (Throwable $ex) {
-                    flash_set('error', $ex->getMessage());
-                    redirect('?page=admin_complaint_show&id=' . $id);
-                }
-            }
 
             $user = current_user();
             $now = date('Y-m-d H:i:s');
